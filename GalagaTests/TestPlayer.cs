@@ -5,10 +5,11 @@ using Galaga;
 using System.Numerics;
 using DIKUArcade.Entities;
 using DIKUArcade.Graphics;
+using DIKUArcade.Input;
 
 public class TestsPlayer {
-    public Player testPlayer;
-    public Player testPlayer2;
+    public Player testPlayer = null!;
+    public Player testPlayer2 = null!;
 
     [SetUp]
     public void Setup() {
@@ -20,9 +21,23 @@ public class TestsPlayer {
             new NoImage());
     }
 
+  [Test]
+    public void TestMoveRight() {
+        testPlayer.SetMoveRight(true);
+        Assert.AreEqual(0.01f, ((DynamicShape)testPlayer.Shape).Velocity.X);
+    }
     [Test]
-    public void Test1() {
-        Assert.AreEqual(1, 1);
+    public void TestMoveLeft() {
+        testPlayer.SetMoveLeft(true);
+        Assert.AreEqual(-0.01f, ((DynamicShape)testPlayer.Shape).Velocity.X);
+    }
+
+    [Test]
+    public void TestStopRight() {
+        testPlayer.SetMoveRight(true);
+        testPlayer.SetMoveRight(false);
+        Assert.AreEqual(0.0f, ((DynamicShape)testPlayer.Shape).Velocity.X);
+        
     }
 
     // TODO: Your tests
