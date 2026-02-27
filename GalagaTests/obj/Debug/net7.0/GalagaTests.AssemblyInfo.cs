@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GalagaTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e28d167e92566b82daa410e8baf50698c56fbf28")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a2662ef382643c43f79acf5e24e6939c7c7178d2")]
 [assembly: System.Reflection.AssemblyProductAttribute("GalagaTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GalagaTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
