@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using Galaga.GameEvents;  
 
 public class Game : DIKUGame {
+
     private Player player;
     private EntityContainer<Enemy> enemies;
     private EntityContainer<PlayerShot> playerShots;
@@ -19,61 +20,78 @@ public class Game : DIKUGame {
     private GameEventBus gameEventBus;  
     private AnimationContainer enemyExplosions;
     private List<Image> explosionStrides;
+
     private const int EXPLOSION_LENGTH_MS = 500;    
     
     public Game(WindowArgs windowArgs) : base(windowArgs) {
+
+        // Flyttet op så den kan gives til Enemy
+        gameEventBus = new GameEventBus();
+        gameEventBus.Subscribe<AddExplosionEvent>(AddExplosion);
+
         player = new Player(
-            new DynamicShape(new Vector2(0.45f, 0.1f), new Vector2(0.1f, 0.1f)),
+            new DynamicShape(new Vector2(0.45f, 0.1f),
+                new Vector2(0.1f, 0.1f)),
             new Image("Galaga.Assets.Images.Player.png"));
         
         List<Image> images =
-            ImageStride.CreateStrides(4, "Galaga.Assets.Images.BlueMonster.png");
+            ImageStride.CreateStrides(4,
+                "Galaga.Assets.Images.BlueMonster.png");
+
         const int numEnemies = 8;
         enemies = new EntityContainer<Enemy>(numEnemies);
+
         for (int i = 0; i < numEnemies; i++) {
             enemies.AddEntity(new Enemy(
-                new DynamicShape(new Vector2(0.1f + (float)i * 0.1f, 0.9f),
+                new DynamicShape(
+                    new Vector2(0.1f + (float)i * 0.1f, 0.9f),
                     new Vector2(0.1f, 0.1f)),
-                new ImageStride(80, images)));
+                new ImageStride(80, images),
+                gameEventBus   // ← givet som argument
+            ));
         }
 
         playerShots = new EntityContainer<PlayerShot>();
-        playerShotImage = new Image("Galaga.Assets.Images.BulletRed2.png");
+        playerShotImage =
+            new Image("Galaga.Assets.Images.BulletRed2.png");
 
         enemyExplosions = new AnimationContainer(numEnemies);
-        explosionStrides = ImageStride.CreateStrides(8, "Galaga.Assets.Images.Explosion.png");
-
-        gameEventBus = new GameEventBus();
-        gameEventBus.Subscribe<AddExplosionEvent>(AddExplosion);  
+        explosionStrides =
+            ImageStride.CreateStrides(8,
+                "Galaga.Assets.Images.Explosion.png");
     }
 
     private void IterateShots() {
         playerShots.Iterate(shot => {
+
             shot.Shape.Move();
 
             if (shot.Shape.Position.Y > 1.0f) {
                 shot.DeleteEntity();
             } else {
                 enemies.Iterate(enemy => {
-                    if (CollisionDetection.Aabb(shot.Shape.AsDynamicShape(), enemy.Shape).Collision) {
+
+                    if (CollisionDetection.Aabb(
+                            shot.Shape.AsDynamicShape(),
+                            enemy.Shape).Collision) {
+
                         shot.DeleteEntity();
-                        enemy.DeleteEntity();
-                        
-                        gameEventBus.RegisterEvent(
-                            new AddExplosionEvent(enemy.Shape.Position, enemy.Shape.Extent)
-                        );
+                        enemy.DestroyEnemy();  // ← ændret
                     }
                 });
             }
         });
     }
 
-    public void AddExplosion(AddExplosionEvent addExplosionEvent) {  
+    public void AddExplosion(AddExplosionEvent addExplosionEvent) {
         enemyExplosions.AddAnimation(
-            new StationaryShape(addExplosionEvent.Position, addExplosionEvent.Extent),
+            new StationaryShape(
+                addExplosionEvent.Position,
+                addExplosionEvent.Extent),
             EXPLOSION_LENGTH_MS / 8,
-            new ImageStride(EXPLOSION_LENGTH_MS / 8, explosionStrides)
-        );
+            new ImageStride(
+                EXPLOSION_LENGTH_MS / 8,
+                explosionStrides));
     }
 
     public override void Render(WindowContext context) {
@@ -89,14 +107,24 @@ public class Game : DIKUGame {
         gameEventBus.ProcessEvents();  
     }
 
-    public override void KeyHandler(KeyboardAction action, KeyboardKey key) {
-        player.KeyHandler(action, key);
-        if (action == KeyboardAction.KeyRelease && key == KeyboardKey.Space) {
-            Vector2 shotPosition = new Vector2(
-                player.Shape.Position.X + player.Shape.Extent.X / 2.0f - 0.004f,
-                player.Shape.Position.Y + player.Shape.Extent.Y / 2.0f);
+    public override void KeyHandler(
+        KeyboardAction action,
+        KeyboardKey key) {
 
-            playerShots.AddEntity(new PlayerShot(shotPosition, playerShotImage));
+        player.KeyHandler(action, key);
+
+        if (action == KeyboardAction.KeyRelease &&
+            key == KeyboardKey.Space) {
+
+            Vector2 shotPosition = new Vector2(
+                player.Shape.Position.X +
+                player.Shape.Extent.X / 2.0f - 0.004f,
+                player.Shape.Position.Y +
+                player.Shape.Extent.Y / 2.0f);
+
+            playerShots.AddEntity(
+                new PlayerShot(shotPosition,
+                    playerShotImage));
         }
     }
 }
