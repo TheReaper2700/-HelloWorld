@@ -10,6 +10,7 @@ using DIKUArcade.Physics;
 using System.Numerics;
 using System.Collections.Generic;
 using Galaga.GameEvents;  
+using Galaga.Movement;
 
 public class Game : DIKUGame {
 
@@ -47,7 +48,8 @@ public class Game : DIKUGame {
                     new Vector2(0.1f + (float)i * 0.1f, 0.9f),
                     new Vector2(0.1f, 0.1f)),
                 new ImageStride(80, images),
-                gameEventBus   // ← givet som argument
+                gameEventBus,
+                new ZigZagDown()
             ));
         }
 
@@ -104,6 +106,7 @@ public class Game : DIKUGame {
     public override void Update() {
         player.Move();
         IterateShots();
+        enemies.Iterate(enemy => enemy.Move());
         gameEventBus.ProcessEvents();  
     }
 
