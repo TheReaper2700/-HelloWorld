@@ -6,10 +6,6 @@ Template for assignment 4 the course Software Development.
 
 Ahmad Hassan Khan - qvb742
 
-Yan Yang - NPS916
-
-Mathias Horndrup - rwn458
-
 
 
 
@@ -20,7 +16,7 @@ dotnet run
 
 
 
-dotnet test
+
 
 
 
@@ -28,7 +24,7 @@ AI reflektion:
 
 
 
-AI er blevet brugt til bedre forståelse af kode som ikke skulle ændres.
+AI blev brugt til at forstå opgaven.
 
 AI er blevet brugt til forklaring af de errors vi fik.
 
